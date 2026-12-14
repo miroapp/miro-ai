@@ -44,6 +44,7 @@ export async function checkConsistency(
     [
       "claude-plugins/*/.mcp.json",
       "cursor-plugins/*/.mcp.json",
+      "grok-plugins/*/.mcp.json",
       "codex-plugins/*/.mcp.json",
       "powers/*/mcp.json",
     ],
@@ -126,6 +127,17 @@ export async function checkConsistency(
     }
   }
 
+  // Grok Build plugins .mcp.json files
+  const grokMcpFiles = await fg("grok-plugins/*/.mcp.json", { cwd: root });
+  for (const file of grokMcpFiles) {
+    const data = (await readJsonFile(path.join(root, file))) as {
+      mcpServers?: Record<string, McpServerConfig>;
+    } | null;
+    if (data?.mcpServers) {
+      mcpConfigs.push({ file, servers: data.mcpServers });
+    }
+  }
+
   // Codex plugins .mcp.json files
   const codexMcpFiles = await fg("codex-plugins/*/.mcp.json", { cwd: root });
   for (const file of codexMcpFiles) {
@@ -169,6 +181,7 @@ export async function checkConsistency(
     if (config.file.includes("claude-plugins")) platform = "claude";
     else if (config.file.includes("powers")) platform = "kiro";
     else if (config.file.includes("cursor-plugins")) platform = "cursor";
+    else if (config.file.includes("grok-plugins")) platform = "grok";
     else if (config.file.includes("gemini-extension") || config.file.includes("gemini")) platform = "gemini";
     else if (config.file.includes("codex-plugins/")) platform = "codex";
 
@@ -186,6 +199,7 @@ export async function checkConsistency(
     claude: "claude-",
     kiro: "kiro-",
     cursor: "cursor-",
+    grok: "grok-",
     gemini: "gemini-",
     codex: "codex-",
   };
@@ -228,6 +242,8 @@ export async function checkConsistency(
     ...await fg("copilot-cowork-plugins/*/manifest.json", { cwd: root }),
     ...await fg("cursor-plugins/*/.mcp.json", { cwd: root }),
     ...await fg("cursor-plugins/*/.cursor-plugin/plugin.json", { cwd: root }),
+    ...grokMcpFiles,
+    ...await fg("grok-plugins/*/.grok-plugin/plugin.json", { cwd: root }),
     ...await fg("codex-plugins/*/.mcp.json", { cwd: root }),
     ...await fg("codex-plugins/*/.codex-plugin/plugin.json", { cwd: root }),
     ".agents/plugins/marketplace.json",

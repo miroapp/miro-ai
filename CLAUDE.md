@@ -23,6 +23,7 @@ miro-ai/
 ├── codex-plugins/            # Codex plugins (auto-generated)
 ├── copilot-cowork-plugins/   # GitHub Copilot Cowork packages (auto-generated)
 ├── cursor-plugins/           # Cursor plugins (auto-generated)
+├── grok-plugins/             # Grok Build plugins (auto-generated)
 ├── gemini-extension.json     # Gemini CLI extension manifest at repo root (auto-generated)
 ├── skills/                   # Agent Skills mirror (auto-generated, also serves as Gemini extension's bundled skills)
 ├── powers/                   # Kiro powers

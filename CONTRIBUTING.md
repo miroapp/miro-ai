@@ -11,6 +11,7 @@ Thank you for your interest in contributing to Miro AI. This guide covers develo
 - [Gemini CLI Extensions](#gemini-cli-extensions)
 - [Codex Plugins](#codex-plugins)
 - [Cursor Plugins](#cursor-plugins)
+- [Grok Build Plugins](#grok-build-plugins)
 - [Copilot Cowork Packages](#copilot-cowork-packages)
 - [General Guidelines](#general-guidelines)
 
@@ -135,6 +136,7 @@ miro-ai/
 │   └── miro/
 ├── skills/                   # Agent Skills (auto-generated from claude-plugins)
 ├── cursor-plugins/           # Cursor plugins (auto-generated from claude-plugins)
+├── grok-plugins/             # Grok Build plugins (auto-generated from claude-plugins)
 ├── powers/                   # Kiro powers
 │   └── code-gen/            # Design-to-code
 ├── validation/               # Validators, converters, installer
@@ -522,6 +524,32 @@ Plugins are auto-generated from Claude plugins as part of the bulk `bun run conv
 4. Verify plugins load and test MCP connection.
 
 > **Note:** Local plugin loading is a [community workaround](https://forum.cursor.com/t/cursor-2-5-plugins/152124), not officially documented. The official install method is via the Cursor Marketplace (`/add-plugin`).
+
+---
+
+## Grok Build Plugins
+
+See [Grok Build Plugins Overview](docs/grok-build/overview.md) for user-facing documentation.
+
+Plugins are auto-generated from Claude plugins as part of the bulk `bun run convert` pipeline. They live in `grok-plugins/*/` with `.grok-plugin/plugin.json`, `.mcp.json`, and `skills/` only. Per [Scope and Conventions](#scope-and-conventions), no commands, agents, or hooks are emitted. The [xAI official marketplace](https://github.com/xai-org/plugin-marketplace) lists `grok-plugins/miro` at a pinned commit.
+
+### Development Workflow
+
+1. **Edit the source Claude plugin:**
+   ```bash
+   vim claude-plugins/miro/skills/miro-code-review/SKILL.md
+   ```
+
+2. **Regenerate all targets (bulk):**
+   ```bash
+   bun run convert
+   ```
+   For ad-hoc debugging of just the Grok Build target, call the CLI directly:
+   ```bash
+   bun validation/src/converters/index.ts --grok --plugin=miro --dry-run
+   ```
+
+3. **Bump the plugin `version`** to ship the change. The xAI marketplace's daily bump workflow only moves its pin when the version changes.
 
 ---
 
