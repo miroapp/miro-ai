@@ -29,7 +29,7 @@ No commands, agents (subagents), or hooks are emitted. Codex's plugin format doe
 
 ## Skill content
 
-Skills are copied verbatim from the Claude source — byte-identical to Cursor, Gemini, and the agent-skills mirror. Source skills are authored in platform-neutral phrasing (`file-writing step`, `internal checklist`, `ask the user directly`), so no per-target text adaptation is needed and no Codex-specific sidecar files are written. Codex activates each skill from its `SKILL.md` frontmatter directly.
+Skills are copied verbatim from the Claude source — byte-identical to Cursor, Grok Build, Gemini, and the agent-skills mirror. Source skills are authored in platform-neutral phrasing (`file-writing step`, `internal checklist`, `ask the user directly`), so no per-target text adaptation is needed and no Codex-specific sidecar files are written. Codex activates each skill from its `SKILL.md` frontmatter directly.
 
 ## Availability
 

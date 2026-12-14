@@ -15,7 +15,7 @@ No commands, agents, hooks, scripts, or templates are emitted.
 
 ## Installation
 
-Grok Build installs plugins from the [xAI official marketplace](https://github.com/xai-org/plugin-marketplace), which points at `grok-plugins/miro` in this repo at a pinned commit:
+Grok Build installs plugins from the [xAI official marketplace](https://github.com/xai-org/plugin-marketplace). Once Miro is listed there:
 
 1. Run `/marketplace` in Grok Build
 2. Find **Miro** and install it
@@ -50,6 +50,12 @@ bun run convert
 
 This bulk command regenerates all targets (Cursor, Grok Build, Gemini, Codex, Skills, Copilot Cowork) from the Claude plugin source of truth.
 
-The xAI marketplace pins a commit of this repo. Its daily bump workflow moves the pin to the latest `main` only when the plugin `version` changes, so a skill change reaches Grok Build users with the next version bump.
+The xAI marketplace listing pins `grok-plugins/miro` at a commit of this repo, so don't rename or move that folder. Its daily bump workflow moves the pin to the latest commit on `main` only when the plugin `version` changes, so a change reaches Grok Build users with the next version bump. `bun run validate` fails if `grok-plugins/` no longer matches the source.
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md#grok-build-plugins) for the full development workflow.
+
+## Related
+
+- [Documentation Hub](../README.md) - Platform docs index
+- [Contributing](../../CONTRIBUTING.md#grok-build-plugins) - Regeneration and release workflow
+- [Cursor Plugins](../cursor/overview.md) - Sibling generated target

@@ -28,7 +28,7 @@ This repository ships **skills + MCP only**. We deliberately do not accept slash
 | `skills/*/SKILL.md` (+ optional `references/`) | `claude-plugins/miro/skills/` | All targets — copied verbatim |
 | `.mcp.json` | `claude-plugins/miro/.mcp.json` | All targets — adapted to platform-native MCP shape |
 | Manifest | `claude-plugins/miro/.claude-plugin/plugin.json` | All targets — synthesized per platform |
-| `README.md` | `claude-plugins/miro/README.md` | Cursor, Gemini (verbatim); Codex (generated) |
+| `README.md` | `claude-plugins/miro/README.md` | Cursor, Grok Build, Gemini (verbatim); Codex (generated) |
 
 ### What we do not ship
 
@@ -61,7 +61,7 @@ If you have a use case that genuinely cannot be expressed as a skill + MCP, open
 
 - Git
 - [Bun](https://bun.sh/) — required for validation and converters
-- Your AI tool of choice (Claude Code, Cursor, Gemini CLI, Codex, Kiro)
+- Your AI tool of choice (Claude Code, Cursor, Grok Build, Gemini CLI, Codex, Kiro)
 
 ### Clone and Setup
 
@@ -233,6 +233,7 @@ If you're modifying `.claude-plugin/marketplace.json`:
 2. Restart Claude Code to pick up changes
 3. Test the affected functionality
 4. Repeat until working
+5. Bump `version` in the plugin's `.claude-plugin/plugin.json` and its `.claude-plugin/marketplace.json` entry, run `bun run convert` to regenerate every target, and commit the generated files with your change
 
 ### Plugin Structure Reference
 
@@ -531,7 +532,7 @@ Plugins are auto-generated from Claude plugins as part of the bulk `bun run conv
 
 See [Grok Build Plugins Overview](docs/grok-build/overview.md) for user-facing documentation.
 
-Plugins are auto-generated from Claude plugins as part of the bulk `bun run convert` pipeline. They live in `grok-plugins/*/` with `.grok-plugin/plugin.json`, `.mcp.json`, and `skills/` only. Per [Scope and Conventions](#scope-and-conventions), no commands, agents, or hooks are emitted. The [xAI official marketplace](https://github.com/xai-org/plugin-marketplace) lists `grok-plugins/miro` at a pinned commit.
+Plugins are auto-generated from Claude plugins as part of the bulk `bun run convert` pipeline. They live in `grok-plugins/*/` with `.grok-plugin/plugin.json`, `.mcp.json`, `skills/` and a copied `README.md`. Per [Scope and Conventions](#scope-and-conventions), no commands, agents, or hooks are emitted. The [xAI official marketplace](https://github.com/xai-org/plugin-marketplace) listing pins `grok-plugins/miro` at a commit of this repo, so don't rename or move that folder.
 
 ### Development Workflow
 
@@ -540,7 +541,9 @@ Plugins are auto-generated from Claude plugins as part of the bulk `bun run conv
    vim claude-plugins/miro/skills/miro-code-review/SKILL.md
    ```
 
-2. **Regenerate all targets (bulk):**
+2. **Bump `version`** in `claude-plugins/miro/.claude-plugin/plugin.json` and in the `miro` entry of `.claude-plugin/marketplace.json`. The xAI marketplace's daily bump workflow only moves its pin when the version in the generated Grok manifest changes.
+
+3. **Regenerate all targets (bulk)**, so `grok-plugins/miro/.grok-plugin/plugin.json` carries the new version:
    ```bash
    bun run convert
    ```
@@ -549,7 +552,9 @@ Plugins are auto-generated from Claude plugins as part of the bulk `bun run conv
    bun validation/src/converters/index.ts --grok --plugin=miro --dry-run
    ```
 
-3. **Bump the plugin `version`** to ship the change. The xAI marketplace's daily bump workflow only moves its pin when the version changes.
+4. **Validate.** `bun run validate` fails if `grok-plugins/` has drifted from the source: a different version, or a skill or README file that is changed, missing or left over.
+
+> **Note:** There is no documented local install path for Grok Build. Changes reach Grok Build users only through the marketplace pin.
 
 ---
 

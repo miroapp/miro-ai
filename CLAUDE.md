@@ -42,6 +42,10 @@ miro-ai/
 
 Repo-local helper skills live in `.agents/skills/`. `.claude/skills` is a compatibility symlink for Claude-oriented tooling.
 
+# Generated targets
+
+After changing anything under `claude-plugins/`, bump the plugin `version` (in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`), run `bun run convert`, and commit the regenerated `cursor-plugins/`, `grok-plugins/`, `codex-plugins/`, `copilot-cowork-plugins/`, `skills/`, `gemini-extension.json` and `.agents/plugins/marketplace.json` with the change. Never edit generated files by hand.
+
 # Validation
 
 Run before committing (also runs automatically via pre-commit hook):
