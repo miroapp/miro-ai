@@ -440,6 +440,64 @@ export async function checkConsistency(
         : codexContentErrors,
   });
 
+  // Check: Grok output matches its Claude source. The xAI marketplace ships
+  // grok-plugins/ as committed and only moves its pin when the generated
+  // manifest's version changes, so a missed `bun run convert` would leave
+  // Grok Build users on stale skills without any other error.
+  const grokSyncErrors: string[] = [];
+  const grokManifests = await fg("grok-plugins/*/.grok-plugin/plugin.json", { cwd: root });
+  for (const manifestFile of grokManifests) {
+    const name = manifestFile.split("/")[1];
+    const sourceDir = `claude-plugins/${name}`;
+    const grokDir = `grok-plugins/${name}`;
+    const source = (await readJsonFile(
+      path.join(root, sourceDir, ".claude-plugin/plugin.json")
+    )) as { version?: string } | null;
+    if (!source) {
+      grokSyncErrors.push(`${grokDir}: no source plugin at ${sourceDir}`);
+      continue;
+    }
+    const grok = (await readJsonFile(path.join(root, manifestFile))) as {
+      version?: string;
+    } | null;
+    if (grok?.version !== source.version) {
+      grokSyncErrors.push(
+        `${manifestFile}: version ${grok?.version} does not match ${sourceDir} (${source.version})`
+      );
+    }
+
+    const copied = ["skills/**/*", "README.md"];
+    const sourceFiles = (await fg(copied, { cwd: path.join(root, sourceDir) })).sort();
+    const grokFiles = (await fg(copied, { cwd: path.join(root, grokDir) })).sort();
+    for (const file of grokFiles) {
+      if (!sourceFiles.includes(file)) {
+        grokSyncErrors.push(`${grokDir}/${file}: not in ${sourceDir} (stale Grok output)`);
+      }
+    }
+    for (const file of sourceFiles) {
+      if (!grokFiles.includes(file)) {
+        grokSyncErrors.push(`${grokDir}/${file} is missing`);
+        continue;
+      }
+      const [sourceContent, grokContent] = await Promise.all([
+        readFile(path.join(root, sourceDir, file), "utf-8"),
+        readFile(path.join(root, grokDir, file), "utf-8"),
+      ]);
+      if (sourceContent !== grokContent) {
+        grokSyncErrors.push(`${grokDir}/${file}: differs from ${sourceDir}/${file}`);
+      }
+    }
+  }
+
+  results.push({
+    check: "Grok output matches the Claude source",
+    valid: grokSyncErrors.length === 0,
+    details:
+      grokSyncErrors.length === 0
+        ? [`${grokManifests.length} Grok plugin(s) match their Claude source`]
+        : [...grokSyncErrors, "Run `bun run convert` to regenerate grok-plugins/"],
+  });
+
   return {
     hasErrors: results.some((r) => !r.valid),
     results,
