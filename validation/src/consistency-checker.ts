@@ -44,6 +44,7 @@ export async function checkConsistency(
     [
       "claude-plugins/*/.mcp.json",
       "cursor-plugins/*/.mcp.json",
+      "grok-plugins/*/.mcp.json",
       "codex-plugins/*/.mcp.json",
       "powers/*/mcp.json",
     ],
@@ -126,6 +127,17 @@ export async function checkConsistency(
     }
   }
 
+  // Grok Build plugins .mcp.json files
+  const grokMcpFiles = await fg("grok-plugins/*/.mcp.json", { cwd: root });
+  for (const file of grokMcpFiles) {
+    const data = (await readJsonFile(path.join(root, file))) as {
+      mcpServers?: Record<string, McpServerConfig>;
+    } | null;
+    if (data?.mcpServers) {
+      mcpConfigs.push({ file, servers: data.mcpServers });
+    }
+  }
+
   // Codex plugins .mcp.json files
   const codexMcpFiles = await fg("codex-plugins/*/.mcp.json", { cwd: root });
   for (const file of codexMcpFiles) {
@@ -169,6 +181,7 @@ export async function checkConsistency(
     if (config.file.includes("claude-plugins")) platform = "claude";
     else if (config.file.includes("powers")) platform = "kiro";
     else if (config.file.includes("cursor-plugins")) platform = "cursor";
+    else if (config.file.includes("grok-plugins")) platform = "grok";
     else if (config.file.includes("gemini-extension") || config.file.includes("gemini")) platform = "gemini";
     else if (config.file.includes("codex-plugins/")) platform = "codex";
 
@@ -186,6 +199,7 @@ export async function checkConsistency(
     claude: "claude-",
     kiro: "kiro-",
     cursor: "cursor-",
+    grok: "grok-",
     gemini: "gemini-",
     codex: "codex-",
   };
@@ -228,6 +242,8 @@ export async function checkConsistency(
     ...await fg("copilot-cowork-plugins/*/manifest.json", { cwd: root }),
     ...await fg("cursor-plugins/*/.mcp.json", { cwd: root }),
     ...await fg("cursor-plugins/*/.cursor-plugin/plugin.json", { cwd: root }),
+    ...grokMcpFiles,
+    ...await fg("grok-plugins/*/.grok-plugin/plugin.json", { cwd: root }),
     ...await fg("codex-plugins/*/.mcp.json", { cwd: root }),
     ...await fg("codex-plugins/*/.codex-plugin/plugin.json", { cwd: root }),
     ".agents/plugins/marketplace.json",
@@ -422,6 +438,64 @@ export async function checkConsistency(
       codexContentErrors.length === 0
         ? ["No Claude-only command/tool references found in generated Codex output"]
         : codexContentErrors,
+  });
+
+  // Check: Grok output matches its Claude source. The xAI marketplace ships
+  // grok-plugins/ as committed and only moves its pin when the generated
+  // manifest's version changes, so a missed `bun run convert` would leave
+  // Grok Build users on stale skills without any other error.
+  const grokSyncErrors: string[] = [];
+  const grokManifests = await fg("grok-plugins/*/.grok-plugin/plugin.json", { cwd: root });
+  for (const manifestFile of grokManifests) {
+    const name = manifestFile.split("/")[1];
+    const sourceDir = `claude-plugins/${name}`;
+    const grokDir = `grok-plugins/${name}`;
+    const source = (await readJsonFile(
+      path.join(root, sourceDir, ".claude-plugin/plugin.json")
+    )) as { version?: string } | null;
+    if (!source) {
+      grokSyncErrors.push(`${grokDir}: no source plugin at ${sourceDir}`);
+      continue;
+    }
+    const grok = (await readJsonFile(path.join(root, manifestFile))) as {
+      version?: string;
+    } | null;
+    if (grok?.version !== source.version) {
+      grokSyncErrors.push(
+        `${manifestFile}: version ${grok?.version} does not match ${sourceDir} (${source.version})`
+      );
+    }
+
+    const copied = ["skills/**/*", "README.md"];
+    const sourceFiles = (await fg(copied, { cwd: path.join(root, sourceDir) })).sort();
+    const grokFiles = (await fg(copied, { cwd: path.join(root, grokDir) })).sort();
+    for (const file of grokFiles) {
+      if (!sourceFiles.includes(file)) {
+        grokSyncErrors.push(`${grokDir}/${file}: not in ${sourceDir} (stale Grok output)`);
+      }
+    }
+    for (const file of sourceFiles) {
+      if (!grokFiles.includes(file)) {
+        grokSyncErrors.push(`${grokDir}/${file} is missing`);
+        continue;
+      }
+      const [sourceContent, grokContent] = await Promise.all([
+        readFile(path.join(root, sourceDir, file), "utf-8"),
+        readFile(path.join(root, grokDir, file), "utf-8"),
+      ]);
+      if (sourceContent !== grokContent) {
+        grokSyncErrors.push(`${grokDir}/${file}: differs from ${sourceDir}/${file}`);
+      }
+    }
+  }
+
+  results.push({
+    check: "Grok output matches the Claude source",
+    valid: grokSyncErrors.length === 0,
+    details:
+      grokSyncErrors.length === 0
+        ? [`${grokManifests.length} Grok plugin(s) match their Claude source`]
+        : [...grokSyncErrors, "Run `bun run convert` to regenerate grok-plugins/"],
   });
 
   return {

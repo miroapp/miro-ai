@@ -23,6 +23,7 @@ miro-ai/
 ├── codex-plugins/            # Codex plugins (auto-generated)
 ├── copilot-cowork-plugins/   # GitHub Copilot Cowork packages (auto-generated)
 ├── cursor-plugins/           # Cursor plugins (auto-generated)
+├── grok-plugins/             # Grok Build plugins (auto-generated)
 ├── gemini-extension.json     # Gemini CLI extension manifest at repo root (auto-generated)
 ├── skills/                   # Agent Skills mirror (auto-generated, also serves as Gemini extension's bundled skills)
 ├── powers/                   # Kiro powers
@@ -40,6 +41,10 @@ miro-ai/
 ```
 
 Repo-local helper skills live in `.agents/skills/`. `.claude/skills` is a compatibility symlink for Claude-oriented tooling.
+
+# Generated targets
+
+After changing anything under `claude-plugins/`, bump the plugin `version` (in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`), run `bun run convert`, and commit the regenerated `cursor-plugins/`, `grok-plugins/`, `codex-plugins/`, `copilot-cowork-plugins/`, `skills/`, `gemini-extension.json` and `.agents/plugins/marketplace.json` with the change. Never edit generated files by hand.
 
 # Validation
 

@@ -60,6 +60,6 @@ Plugins are auto-generated from Claude plugins. To regenerate after source chang
 bun run convert
 ```
 
-This bulk command regenerates all targets (Cursor, Gemini, Codex, Skills, Copilot Cowork) from the Claude plugin source of truth.
+This bulk command regenerates all targets (Cursor, Grok Build, Gemini, Codex, Skills, Copilot Cowork) from the Claude plugin source of truth.
 
 See [CONTRIBUTING.md](../../CONTRIBUTING.md#cursor-plugins) for the full development workflow.

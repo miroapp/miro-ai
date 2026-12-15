@@ -49,7 +49,7 @@ export interface ConversionWarning {
 
 export interface ConversionResult {
   plugin: string;
-  target: "gemini" | "skills" | "cursor" | "codex" | "copilot-cowork";
+  target: "gemini" | "skills" | "cursor" | "grok" | "codex" | "copilot-cowork";
   success: boolean;
   filesWritten: string[];
   warnings: ConversionWarning[];

@@ -29,6 +29,10 @@ Claude Code plugins provide auto-activating skills and Miro MCP access. Skills t
 
 - [Overview](cursor/overview.md) - Plugin setup and usage
 
+### Grok Build
+
+- [Overview](grok-build/overview.md) - Plugin setup and usage
+
 ### Agent Skills
 
 - [Overview](agent-skills/overview.md) - Portable skills for any AI coding tool

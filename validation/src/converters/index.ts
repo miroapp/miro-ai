@@ -15,6 +15,7 @@ import {
 import { writeCopilotCoworkPlugin } from "./copilot-cowork-writer";
 import { writeCursorPlugin } from "./cursor-writer";
 import { writeGeminiExtension } from "./gemini-writer";
+import { writeGrokPlugin } from "./grok-writer";
 import { writeAgentSkills } from "./skills-writer";
 import type { ConversionResult, ConversionSummary } from "./types";
 
@@ -28,6 +29,7 @@ const pluginFilter = pluginFlag?.split("=")[1];
 const hasGeminiFlag = args.includes("--gemini");
 const hasSkillsFlag = args.includes("--skills");
 const hasCursorFlag = args.includes("--cursor");
+const hasGrokFlag = args.includes("--grok");
 const hasCodexFlag = args.includes("--codex");
 const hasCopilotCoworkFlag = args.includes("--copilot-cowork");
 // No flags = all targets; specific flag = only that target
@@ -35,11 +37,13 @@ const hasAnyFlag =
   hasGeminiFlag ||
   hasSkillsFlag ||
   hasCursorFlag ||
+  hasGrokFlag ||
   hasCodexFlag ||
   hasCopilotCoworkFlag;
 const targetGemini = hasGeminiFlag || !hasAnyFlag;
 const targetSkills = hasSkillsFlag || !hasAnyFlag;
 const targetCursor = hasCursorFlag || !hasAnyFlag;
+const targetGrok = hasGrokFlag || !hasAnyFlag;
 const targetCodex = hasCodexFlag || !hasAnyFlag;
 const targetCopilotCowork = hasCopilotCoworkFlag || !hasAnyFlag;
 
@@ -60,6 +64,9 @@ function printFooter() {
 
 // Plugins excluded from Cursor conversion
 const CURSOR_EXCLUDED = new Set<string>();
+
+// Plugins excluded from Grok Build conversion
+const GROK_EXCLUDED = new Set<string>();
 
 // Plugins included in Copilot Cowork conversion
 const COPILOT_COWORK_INCLUDED = new Set(["miro"]);
@@ -179,6 +186,33 @@ async function main() {
       const status = result.success ? green("✓") : red("✗");
       console.log(
         `│ ${status} ${plugin.dirName} → cursor-plugins/${plugin.dirName}/ ${dim(`(${result.filesWritten.length} files)`)}`
+      );
+      for (const w of result.warnings) {
+        console.log(`│   └─ ${yellow("⚠")} ${w.message}`);
+      }
+      for (const e of result.errors) {
+        console.log(`│   └─ ${red("✗")} ${e}`);
+      }
+    }
+    printFooter();
+  }
+
+  // Grok Build Plugins conversion
+  if (targetGrok) {
+    printHeader("Grok Build Plugins");
+    const grokDir = path.join(ROOT, "grok-plugins");
+    for (const plugin of plugins) {
+      if (GROK_EXCLUDED.has(plugin.dirName)) {
+        console.log(
+          `│ ${yellow("⚠")} ${plugin.dirName} ${dim("(excluded, skipped)")}`
+        );
+        continue;
+      }
+      const result = await writeGrokPlugin(plugin, grokDir, dryRun);
+      results.push(result);
+      const status = result.success ? green("✓") : red("✗");
+      console.log(
+        `│ ${status} ${plugin.dirName} → grok-plugins/${plugin.dirName}/ ${dim(`(${result.filesWritten.length} files)`)}`
       );
       for (const w of result.warnings) {
         console.log(`│   └─ ${yellow("⚠")} ${w.message}`);

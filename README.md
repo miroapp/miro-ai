@@ -251,6 +251,7 @@ Creating content on a board — diagrams, documents, tables, stickies, standalon
 - [Claude Code Plugins](docs/claude-code/overview.md)
 - [Gemini CLI Extension](docs/gemini-cli/overview.md)
 - [Cursor Plugins](docs/cursor/overview.md)
+- [Grok Build Plugins](docs/grok-build/overview.md)
 - [Agent Skills](docs/agent-skills/overview.md)
 - [Kiro Powers](docs/kiro/overview.md)
 

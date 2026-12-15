@@ -131,7 +131,7 @@ Configure MCP servers in `.mcp.json` at the plugin root:
 }
 ```
 
-The converter rewrites `X-AI-Source` per target (`cursor-plugin`, `gemini-extension`, `codex-plugin`). The URL must stay consistent across all targets — this is checked by `bun run validate`.
+The converter rewrites `X-AI-Source` per target (`cursor-plugin`, `grok-plugin`, `gemini-extension`, `codex-plugin`). The URL must stay consistent across all targets — this is checked by `bun run validate`.
 
 ### MCP Server Types
 
