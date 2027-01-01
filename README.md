@@ -31,6 +31,7 @@ This repo provides everything you need to connect AI tools to Miro:
 | **Codex** | Local plugins |
 | **Kiro** | Power |
 | **Agent Skills** | Skills |
+| **Agent Foundation (a13n)** | [Built-in MCP Preset](https://a13n.dev/integrations/#miro) |
 | **Cursor, VSCode, Windsurf, etc.** | MCP Config |
 
 ---
@@ -99,6 +100,24 @@ npx skills add miroapp/miro-ai --skill=miro-code-review   # Install specific ski
 Available skills: **miro-code-explain-on-board**, **miro-code-review**, **miro-code-spec**
 
 See [Agent Skills Overview](docs/agent-skills/overview.md) | [agentskills.io](https://agentskills.io)
+
+</details>
+
+<details>
+<summary><strong>Agent Foundation (a13n)</strong></summary>
+
+Miro is included as a built-in remote MCP preset (OAuth) in [Agent Foundation (a13n)](https://a13n.dev/integrations/#miro), or import this Harness UI MCP server definition:
+
+```yaml
+schema_version: "2"
+kind: mcp_server
+id: mcp-miro
+name: Miro
+transport:
+  url: https://mcp.miro.com/
+  oauth:
+    registration: dcr
+```
 
 </details>
 
@@ -273,7 +292,7 @@ Creating content on a board — diagrams, documents, tables, stickies, standalon
 
 ## Supported MCP Clients
 
-Claude Code, Cursor, VSCode + GitHub Copilot, Gemini CLI, Lovable, Replit, Windsurf, Kiro, Glean, Devin, OpenAI Codex
+Claude Code, Cursor, VSCode + GitHub Copilot, Gemini CLI, Lovable, Replit, Windsurf, Kiro, Glean, Devin, OpenAI Codex, Agent Foundation (a13n)
 
 ---
 
